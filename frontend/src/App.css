@@ -1,0 +1,60 @@
+/* AgentSOC — Premium SOC Dashboard Styles */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+body {
+  background: #0f172a;
+  color: #f1f5f9;
+  font-family: 'Space Mono', 'Fira Code', monospace;
+  transition: background 0.3s, color 0.3s;
+  min-height: 100vh;
+}
+
+#root { width: 100%; }
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+/* ── Selection ────────────────────────────────────────────────────────────── */
+::selection { background: rgba(56,189,248,0.3); color: #bae6fd; }
+
+/* ── Input ────────────────────────────────────────────────────────────────── */
+input { transition: box-shadow 0.2s, border-color 0.2s; }
+input:focus { box-shadow: 0 0 0 2px rgba(56,189,248,0.3); border-color: rgba(56,189,248,0.5) !important; }
+input::placeholder { color: #475569; opacity: 1; }
+
+/* ── Glass card hover glow ────────────────────────────────────────────────── */
+.glass-card {
+  transition: box-shadow 0.25s, border-color 0.25s, transform 0.2s;
+}
+.glass-card:hover {
+  box-shadow: 0 8px 32px rgba(56,189,248,0.08), 0 2px 8px rgba(0,0,0,0.2) !important;
+}
+
+/* ── Pre / code blocks ────────────────────────────────────────────────────── */
+pre {
+  font-family: 'Space Mono', 'Fira Code', monospace;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ── Button reset ─────────────────────────────────────────────────────────── */
+button { font-family: 'Space Mono', monospace; letter-spacing: 0.02em; }
+
+/* ── Recharts override ────────────────────────────────────────────────────── */
+.recharts-tooltip-wrapper { pointer-events: none; }
+.recharts-legend-item-text { font-family: 'Space Mono', monospace !important; font-size: 10px !important; }
+
+/* ── Neon scan line (dark mode atmosphere) ────────────────────────────────── */
+@keyframes scanline {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(100vh); }
+}

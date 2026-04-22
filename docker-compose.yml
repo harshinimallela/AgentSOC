@@ -1,0 +1,94 @@
+services:
+  # ── BACKEND ───────────────────────────────────────────────────────────────
+  backend:
+    container_name: agentsoc-backend
+    build:
+      context: ./backend
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - AGENT_SERVICE_URL=http://agentsoc-agent-service:8001
+      - API_KEY_SECRET=${API_KEY_SECRET:-}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173}
+      - PORT=3001
+    depends_on:
+      agentsoc-agent-service:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - agentsoc-network
+
+  # ── AGENT SERVICE (Groq + LangGraph) ─────────────────────────────────────
+  agentsoc-agent-service:
+    container_name: agentsoc-agent-service
+    build:
+      context: ./agent-service
+    ports:
+      - "8001:8001"
+    environment:
+      # ── PRIMARY: Groq (free) ─────────────────────────────────────────
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
+      # ── FALLBACK: Gemini (optional) ──────────────────────────────────
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-1.5-flash}
+      # ── FALLBACK: Ollama (local) ──────────────────────────────────────
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.3}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      # ── Service config ────────────────────────────────────────────────
+      - API_KEY_SECRET=${API_KEY_SECRET:-}
+      - ALLOWED_ORIGINS=http://localhost:3001
+      - CHROMA_HOST=agentsoc-chroma
+      - CHROMA_PORT=8000
+      - MAX_CONCURRENT_SCANS=10
+    depends_on:
+      agentsoc-chroma:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 35s
+    restart: unless-stopped
+    networks:
+      - agentsoc-network
+
+  # ── FRONTEND ──────────────────────────────────────────────────────────────
+  frontend:
+    container_name: agentsoc-frontend
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3001
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - agentsoc-network
+
+  # ── CHROMADB (vector memory) ──────────────────────────────────────────────
+  agentsoc-chroma:
+    image: chromadb/chroma:latest
+    container_name: agentsoc-chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    ports:
+      - "8000:8000"
+    volumes:
+      - agentsoc_chroma_data:/chroma/chroma
+    restart: unless-stopped
+    networks:
+      - agentsoc-network
+
+networks:
+  agentsoc-network:
+    driver: bridge
+
+volumes:
+  agentsoc_chroma_data:
+    driver: local
